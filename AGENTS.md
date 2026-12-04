@@ -7,6 +7,7 @@ Read docs/PRD.md and docs/architecture.md before changing code. Plan first; wait
 - Services receive their dependencies; only app/services.py and factories create them.
 - SQL uses ? parameters. Every business query filters by tenant_id.
 - A new feature should be a new module where possible.
+- Every new endpoint or query must include an automated test proving tenant and department isolation.
 
 ## Security
 - Never print, log or commit keys, passwords, questions or answers.
