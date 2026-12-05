@@ -58,3 +58,38 @@ def test_admin_sees_an_intact_audit_log_for_own_organisation(services, asha):
     actions = {event["action"] for event in body["events"]}
     assert body["chain_intact"] and {"login", "ticket_created"} <= actions
     assert all(event["actor_id"] != "u-gita" for event in body["events"])
+
+
+@pytest.mark.req("FR-10")
+def test_audit_log_hides_other_tenants(services, asha):
+    gita = client_for(services, "gita")
+    gita.post(
+        "/api/tickets",
+        headers={"Idempotency-Key": "key-gita-1"},
+        json={"title": "Globex issue", "body": "Globex desk chair needs repair"},
+    )
+    body = client_for(services, "admin").get("/api/admin/audit").json()
+    assert body["chain_intact"] is True
+    assert all(event["actor_id"] != "u-gita" for event in body["events"])
+
+
+@pytest.mark.req("FR-12")
+def test_data_export_is_isolated_to_signed_in_user(services, asha):
+    farid_data = client_for(services, "farid").get("/api/me/data").json()
+    assert farid_data["questions"] == []
+    assert farid_data["feedback"] == []
+    assert farid_data["tickets"] == []
+
+
+@pytest.mark.req("FR-13")
+def test_erase_is_repeatable_and_isolated(services, asha):
+    farid = client_for(services, "farid")
+    farid.post("/api/ask", json=LEAVE)
+    second = asha.delete("/api/me/data")
+    assert second.status_code == 200
+    assert asha.delete("/api/me/data").json()["questions"] == 0
+    farid_data = farid.get("/api/me/data").json()
+    assert (
+        len(farid_data["questions"]) == 1
+        and "annual leave" in farid_data["questions"][0]["question_masked"].lower()
+    )

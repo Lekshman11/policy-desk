@@ -13,3 +13,11 @@
 - Rewrote `docs/MRD.md` in plain English covering problem, target users, alternatives, intent, success measures, stop conditions, failure risks, and interview questions, with every number explicitly marked as `MEASURED` or `ASSUMED`.
 - Updated `AGENTS.md` by adding a new Design rule requiring automated tenant/department isolation tests for any new endpoint or query, while keeping all Security rules intact.
 - Performed the "Break it on purpose" comparison (vague praise vs. 5 failure reasons with cheap tests) and ran all repository verification checks.
+
+## Day 3 – Work Done
+- Reviewed `docs/MRD.md` and `docs/PRD.md` without modifying any code.
+- Rewrote the Main user story and two functional requirements (`FR-01` and `FR-03`) in `docs/PRD.md` in plain words while preserving all requirement IDs.
+- Audited all 15 functional requirements (`FR-01`–`FR-15`) for testability, expected inputs/outputs, and missing negative test cases (wrong user, repeat request, service down).
+- Ran `python -m scripts.trace_matrix` (`57 requirements, 50 with automated tests, 7 proven another way`, `missing tests: none`).
+- Executed the "Break it on purpose" check by temporarily adding `FR-16` to `docs/PRD.md`, confirming `trace_matrix` exited with code `1` (`missing tests: FR-16`), and removing `FR-16` afterward.
+- Implemented 14 new negative tests across `tests/` covering wrong-user/tenant isolation, repeat requests, and service-down fallbacks across `FR-01`–`FR-15`.

@@ -147,3 +147,33 @@ def test_agent_through_the_api(services):
     reply = client.post("/api/agent/confirm", json={"token": result["pending"]["token"]})
     assert reply.status_code == 201
     assert client.get("/api/tickets").json()["tickets"][0]["id"] == reply.json()["id"]
+
+
+@pytest.mark.req("FR-05")
+def test_agent_stops_when_model_is_down_and_rejects_other_tenant(services, users):
+    from app.domain import ProviderError
+
+    class Broken:
+        name = "broken"
+
+        def complete(self, system, user):
+            raise ProviderError("down")
+
+    helper = agent(services)
+    token = helper.run(users["asha"], TICKET).pending["token"]
+    with pytest.raises(NotFound):
+        helper.confirm(users["gita"], token)
+
+    down = agent(services, Broken()).run(users["asha"], TICKET)
+    assert down.status == "stopped" and down.pending is None
+    assert tickets(services, users["asha"]) == []
+
+
+@pytest.mark.req("FR-09")
+def test_support_staff_cannot_see_other_tenants_tickets(services, users):
+    from app.domain import User
+
+    service = TicketService(services.db, services.clock)
+    service.create(users["asha"], "Broken chair", "My chair is broken", "key-asha-2")
+    globex_support = User("u-gsup", "globex", "gsup@globex.example", "support")
+    assert service.list_for(globex_support) == []

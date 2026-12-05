@@ -166,3 +166,12 @@ def test_every_answer_is_recorded_with_cost(services, users):
             "SELECT * FROM interactions WHERE id = ?", (answer.interaction_id,)
         ).fetchone()
     assert row["cost_usd"] > 0 and row["prompt_version"] == "answer-v1"
+
+
+@pytest.mark.req("FR-04")
+def test_unknown_question_skips_even_broken_model(settings, clock, services, users):
+    model = Scripted(error=True)
+    answer = with_model(settings, clock, services, model).ask(
+        users["asha"], "What is the capital of France?"
+    )
+    assert answer.status == "not_found" and model.calls == []

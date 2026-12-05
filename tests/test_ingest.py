@@ -90,3 +90,33 @@ def test_gemini_embedding_request_shape():
         GeminiEmbedder("key", post=lambda *a, **k: (_ for _ in ()).throw(ValueError())).embed(
             ["x"], "query"
         )
+
+
+@pytest.mark.req("FR-07")
+def test_embedder_failure_leaves_no_partial_document(services):
+    class BrokenEmbedder:
+        name = "broken"
+        min_similarity = 0.5
+
+        def embed(self, texts, kind):
+            raise ProviderError("embedder down")
+
+    with pytest.raises(ProviderError):
+        ingest_document(
+            services.db,
+            BrokenEmbedder(),
+            "acme",
+            "u-admin",
+            "failed-doc",
+            "Failed Doc",
+            "general",
+            BODY,
+            services.clock(),
+        )
+    with services.db.session() as conn:
+        assert (
+            conn.execute("SELECT 1 FROM documents WHERE id = 'failed-doc'").fetchone() is None
+        )
+        assert (
+            conn.execute("SELECT 1 FROM chunks WHERE doc_id = 'failed-doc'").fetchone() is None
+        )

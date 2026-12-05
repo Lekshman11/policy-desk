@@ -152,3 +152,61 @@ def test_logs_never_contain_the_question(services, caplog):
         logger.removeHandler(caplog.handler)
     text = " ".join(r.getMessage() + str(getattr(r, "fields", "")) for r in caplog.records)
     assert "/api/ask" in text and "annual leave" not in text and PASSWORD not in text
+
+
+@pytest.mark.req("FR-01")
+def test_login_rate_limit_blocks_repeat_attempts(settings, clock, services):
+    tight = build_services(replace(settings, login_limit_per_minute=2), clock=clock)
+    client = client_for(tight)
+    bad = {"email": "asha@acme.example", "password": "wrong"}
+    codes = [client.post("/api/login", json=bad).status_code for _ in range(3)]
+    assert codes == [401, 401, 429]
+    assert int(client.post("/api/login", json=bad).headers["retry-after"]) >= 1
+
+
+@pytest.mark.req("FR-02")
+def test_admin_only_sees_own_tenant_documents(services):
+    from app.ingest import ingest_document
+
+    ingest_document(
+        services.db,
+        services.embedder,
+        "globex",
+        "seed",
+        "globex-only",
+        "Globex Only",
+        "general",
+        "## Rule\nGlobex private rule.",
+        services.clock(),
+    )
+    docs = {
+        d["id"] for d in client_for(services, "admin").get("/api/documents").json()["documents"]
+    }
+    assert "vendor-payments" in docs and "globex-only" not in docs
+
+
+@pytest.mark.req("FR-08")
+def test_feedback_missing_id_and_repeat_vote(services):
+    asha = client_for(services, "asha")
+    assert (
+        asha.post("/api/feedback", json={"interaction_id": "missing", "rating": 1}).status_code
+        == 404
+    )
+    answer = asha.post("/api/ask", json=LEAVE).json()
+    assert (
+        asha.post(
+            "/api/feedback", json={"interaction_id": answer["interaction_id"], "rating": 1}
+        ).status_code
+        == 200
+    )
+    assert (
+        asha.post(
+            "/api/feedback", json={"interaction_id": answer["interaction_id"], "rating": -1}
+        ).status_code
+        == 200
+    )
+    with services.db.session() as conn:
+        rows = conn.execute(
+            "SELECT rating FROM feedback WHERE interaction_id = ?", (answer["interaction_id"],)
+        ).fetchall()
+    assert [r["rating"] for r in rows] == [-1]

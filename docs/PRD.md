@@ -6,16 +6,16 @@ In: cited answers from policy documents, access control by organisation and depa
 Out for version 1: single sign-on, file upload of PDF or Word, voice, chat history, mobile app, answers about individual salary or leave balance.
 
 ## Main user story
-As an employee, I ask a policy question and get a short answer with its source, so that I can act without waiting for a person.
+As a staff member, I want to ask a question about company policy and immediately receive a concise answer backed by its document source, so that I can follow the right rule without waiting for support staff.
 
-Acceptance: Given a signed-in employee, when the answer is in a document they may read, then the reply shows the answer, the document title and the section. When it is not, the reply says so and offers a ticket.
+Acceptance: Given a signed-in employee, when an allowed policy document answers their question, the response displays the answer together with the source document's title and section. When no allowed document covers the question, the system states that nothing was found and gives the user the option to submit a support ticket.
 
 ## Functional requirements
 | ID | The system must | Priority | Proof |
 | --- | --- | --- | --- |
-| FR-01 | Let a user sign in; show one error for every failed sign-in; end sessions after 30 minutes | Must | Test |
+| FR-01 | Authenticate users with a single generic error message on any sign-in failure and expire sessions after 30 minutes | Must | Test |
 | FR-02 | Show a user only general documents and their department's documents (administrators: whole organisation) | Must | Test |
-| FR-03 | Answer a question with citations to document and section | Must | Test |
+| FR-03 | Reply to policy questions using only allowed sources and include the matching document and section citations | Must | Test |
 | FR-04 | Say "not found" without calling the model when no document is relevant | Must | Test |
 | FR-05 | Draft a ticket and create it only after the user confirms, once only | Must | Test |
 | FR-06 | Route each ticket to a queue; send unclear ones to a person | Should | Test |

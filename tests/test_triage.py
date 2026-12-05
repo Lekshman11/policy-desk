@@ -56,3 +56,15 @@ def test_a_changed_model_file_is_refused(trained, tmp_path):
         handle.write(b"tampered")
     with pytest.raises(RuntimeError):
         Triage(tmp_path)
+
+
+@pytest.mark.req("FR-06")
+def test_missing_triage_model_routes_to_needs_review(services, users, tmp_path):
+    from app.ml.triage import load_triage
+    from app.tickets import TicketService
+
+    assert load_triage(str(tmp_path / "missing")) is None
+    ticket = TicketService(services.db, services.clock, None).create(
+        users["asha"], "VPN keeps dropping", "My VPN disconnects every hour", "key-no-ml-1"
+    )
+    assert ticket["category"] == "needs_review"

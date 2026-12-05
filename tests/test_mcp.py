@@ -37,3 +37,23 @@ def test_mcp_keeps_access_rights(services, users):
         {"query": "vendor payment approval limit"},
     )
     assert "500000" not in text
+
+
+@pytest.mark.req("FR-11")
+def test_mcp_search_works_when_embedder_is_down(services, users):
+    from app.domain import ProviderError
+
+    class DownEmbedder:
+        name = services.embedder.name
+        min_similarity = 0.45
+
+        def embed(self, texts, kind):
+            raise ProviderError("down")
+
+    services.rag.embedder = DownEmbedder()
+    _, text = call(
+        build_server(services, users["asha"]),
+        "search_documents",
+        {"query": "annual leave days"},
+    )
+    assert "24 days" in text

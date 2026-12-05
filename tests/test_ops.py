@@ -39,3 +39,33 @@ def test_operations_summary(services):
     assert body["answers_24h"] == {"answered": 1}
     assert body["tokens_month"] > 0 and body["cost_usd_month"] > 0
     assert body["audit_chain_intact"] is True
+
+
+@pytest.mark.req("FR-15")
+def test_ops_reports_open_circuit_and_isolates_tenants(settings, clock, services):
+    from app.domain import ProviderError
+    from app.providers import ResilientModel
+    from app.resilience import CircuitBreaker
+
+    class DownModel:
+        name = "down-model"
+
+        def complete(self, system, user):
+            raise ProviderError("down")
+
+    broken = build_services(
+        settings,
+        model=ResilientModel(
+            DownModel(), CircuitBreaker(failure_threshold=3), sleep=lambda _: None
+        ),
+        clock=clock,
+    )
+    client_for(broken, "gita").post("/api/ask", json=LEAVE)
+    asha = client_for(broken, "asha")
+    for _ in range(3):
+        assert asha.post("/api/ask", json=LEAVE).json()["status"] == "degraded"
+
+    assert asha.get("/api/admin/ops").status_code == 403
+    body = client_for(broken, "admin").get("/api/admin/ops").json()
+    assert body["circuit"] == "open"
+    assert body["answers_24h"] == {"degraded": 3}

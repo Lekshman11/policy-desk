@@ -55,3 +55,32 @@ def test_a_crashed_workers_job_is_taken_again(queue, clock):
     assert queue.claim().attempts == 1 and queue.claim() is None
     clock.now += STALE_SECONDS + 1
     assert queue.claim().attempts == 2
+
+
+@pytest.mark.req("FR-14")
+def test_ingest_jobs_require_admin_and_stay_within_tenant(services):
+    from app import repo
+    from app.domain import User
+    from app.security import hash_password
+    from tests.conftest import PASSWORD
+
+    assert (
+        client_for(services, "asha").post("/api/admin/ingest-jobs", json=DOC).status_code == 403
+    )
+    admin = client_for(services, "admin")
+    first = admin.post("/api/admin/ingest-jobs", json=DOC)
+    second = admin.post("/api/admin/ingest-jobs", json=DOC)
+    assert first.status_code == 202 and first.json()["new"] is True
+    assert second.status_code == 202 and second.json()["new"] is False
+
+    g_admin = User("u-g-admin", "globex", "gadmin@globex.example", "admin")
+    with services.db.session(write=True) as conn:
+        repo.add_user(conn, g_admin, hash_password(PASSWORD))
+    globex_client = client_for(services)
+    assert (
+        globex_client.post(
+            "/api/login", json={"email": "gadmin@globex.example", "password": PASSWORD}
+        ).status_code
+        == 200
+    )
+    assert globex_client.get(f"/api/admin/jobs/{first.json()['job_id']}").status_code == 404
