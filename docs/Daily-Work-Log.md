@@ -21,3 +21,9 @@
 - Ran `python -m scripts.trace_matrix` (`57 requirements, 50 with automated tests, 7 proven another way`, `missing tests: none`).
 - Executed the "Break it on purpose" check by temporarily adding `FR-16` to `docs/PRD.md`, confirming `trace_matrix` exited with code `1` (`missing tests: FR-16`), and removing `FR-16` afterward.
 - Implemented 14 new negative tests across `tests/` covering wrong-user/tenant isolation, repeat requests, and service-down fallbacks across `FR-01`–`FR-15`.
+
+## Day 4 – Work Done
+- Completed Lab 4 by removing `app/capacity.py`, rebuilding `Load`, `estimate()`, and `price_per_user()` from `tests/test_capacity.py` with formula comments and Little's law, and passing `scripts.lab check 4` (`3 passed`).
+- Ran `scripts.capacity` across the base case (`10,000` users, `$645/mo`), short context + `30%` cache (`$135.45/mo`), and the `100,000`-user scale/break-it drill (`$6,450/mo`, `41.67` in-flight calls).
+- Updated the fixed monthly cost assumption in `scripts/pricing.py` (`$250/month`) and ran `scripts.pricing` for `70%` gross margin unit economics.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).

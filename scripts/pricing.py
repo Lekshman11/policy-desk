@@ -12,7 +12,8 @@ SCENARIOS = {
         input_tokens=900, output_tokens=150, cache_hit_share=0.30
     ),
 }
-FIXED_MONTH_USD = 600.0  # assumption: hosting, database, monitoring, backups, support tools
+# Assumption: $60 compute + $50 backups/storage + $40 monitoring + $100 ops tooling.
+FIXED_MONTH_USD = 250.0
 MARGIN = 0.70
 
 
