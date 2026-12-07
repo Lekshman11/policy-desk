@@ -27,3 +27,9 @@
 - Ran `scripts.capacity` across the base case (`10,000` users, `$645/mo`), short context + `30%` cache (`$135.45/mo`), and the `100,000`-user scale/break-it drill (`$6,450/mo`, `41.67` in-flight calls).
 - Updated the fixed monthly cost assumption in `scripts/pricing.py` (`$250/month`) and ran `scripts.pricing` for `70%` gross margin unit economics.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 5 – Work Done
+- Read `docs/architecture.md` and all seven records in `docs/adr/` (`0001`–`0007`).
+- Authored ADR 8 in `docs/adr/0008-shared-db-with-tenant-isolation.md` covering shared database with `tenant_id` isolation vs. database-per-customer.
+- Completed the C4 diagram review, the three-architecture proposal for `docs/PRD.md`, the exam results portal drill, and the "Break it on purpose" on-premise data constraint analysis.
+- Ran and passed all verification checks (`ruff`, `mypy`, `pytest`, `evaluate`, `trace_matrix`, `secret_scan`).
