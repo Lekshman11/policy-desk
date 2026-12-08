@@ -1,4 +1,4 @@
-"""Settings come from environment variables (12-factor app, factor III)."""
+"""Environment settings (12-factor factor III). Fail early on unsafe or missing config."""
 
 import os
 import secrets
@@ -13,11 +13,11 @@ class Settings:
     env: str = "dev"
     secret_key: str = DEV_ONLY_SECRET
     database_path: str = "var/policydesk.db"
-    llm_provider: str = "offline"  # offline | gemini | openai
+    llm_provider: str = "offline"
     llm_api_key: str = ""
     llm_model: str = "gemini-3.5-flash-lite"
     llm_api_url: str = ""
-    embedding_provider: str = "offline"  # offline | gemini
+    embedding_provider: str = "offline"
     embedding_model: str = "gemini-embedding-2"
     price_input_per_million: float = 0.30
     price_output_per_million: float = 2.50
@@ -37,7 +37,7 @@ class Settings:
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
-    """Read settings, and refuse to start with unsafe production values."""
+    """Load settings from env and fail fast if production or provider config is unsafe."""
     source = os.environ if env is None else env
     defaults = Settings()
 
@@ -52,7 +52,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if app_env == "prod" and (len(secret) < 32 or secret == DEV_ONLY_SECRET):
         raise RuntimeError("SECRET_KEY must be a random value of 32+ characters")
     if not secret:
-        # A fresh random key in development: sessions end when the app restarts.
+        # Dev mode invents a fresh random key per start so sessions do not reuse weak defaults.
         secret = secrets.token_urlsafe(48)
 
     settings = Settings(
@@ -77,6 +77,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             "LOGIN_LIMIT_PER_MINUTE", defaults.login_limit_per_minute
         ),
         session_minutes=number("SESSION_MINUTES", defaults.session_minutes),
+        max_question_chars=number("MAX_QUESTION_CHARS", defaults.max_question_chars),
+        max_body_bytes=number("MAX_BODY_BYTES", defaults.max_body_bytes),
         cache_ttl_seconds=number("CACHE_TTL_SECONDS", defaults.cache_ttl_seconds),
         metrics_token=text("METRICS_TOKEN", ""),
         offline_delay_ms=number("OFFLINE_DELAY_MS", 0),

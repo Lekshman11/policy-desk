@@ -1,8 +1,4 @@
-"""Ports: the small interfaces the business code depends on.
-
-SOLID: Dependency Inversion (services depend on these, not on Gemini or Groq)
-and Interface Segregation (each interface is tiny).
-"""
+"""Ports: tiny Protocol interfaces that business code depends on."""
 
 from typing import Protocol
 

@@ -33,3 +33,9 @@
 - Authored ADR 8 in `docs/adr/0008-shared-db-with-tenant-isolation.md` covering shared database with `tenant_id` isolation vs. database-per-customer.
 - Completed the C4 diagram review, the three-architecture proposal for `docs/PRD.md`, the exam results portal drill, and the "Break it on purpose" on-premise data constraint analysis.
 - Ran and passed all verification checks (`ruff`, `mypy`, `pytest`, `evaluate`, `trace_matrix`, `secret_scan`).
+
+## Day 6 – Work Done
+- Completed Lab 6 by removing `app/config.py` and `app/ports.py`, rebuilding `Settings`/`load_settings()` and the `ChatModel`/`Embedder` `Protocol` interfaces, and passing `scripts.lab check 6` (`4 passed`).
+- Compared our rebuilt files against the reference (`scripts.lab compare 6`) and verified production refuses weak/missing `SECRET_KEY` and real providers refuse missing `LLM_API_KEY`.
+- Performed the "Break it on purpose" check (`if False:` on the prod secret check -> `1 failed, 3 passed`, failing `test_production_refuses_a_weak_secret`) and restored the check afterward.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
