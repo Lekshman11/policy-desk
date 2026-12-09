@@ -39,3 +39,9 @@
 - Compared our rebuilt files against the reference (`scripts.lab compare 6`) and verified production refuses weak/missing `SECRET_KEY` and real providers refuse missing `LLM_API_KEY`.
 - Performed the "Break it on purpose" check (`if False:` on the prod secret check -> `1 failed, 3 passed`, failing `test_production_refuses_a_weak_secret`) and restored the check afterward.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 7 – Work Done
+- Completed Lab 7 by removing `app/db.py` and `app/repo.py`, rebuilding `Database` (short transactions with `BEGIN IMMEDIATE`, WAL mode, repeatable migrations) and repository queries (`?` bindings, `tenant_id` + department filtering, SHA-256 audit chain), and passing `scripts.lab check 7` (`5 passed`).
+- Compared our rebuilt files against the reference (`scripts.lab compare 7`) and audited all `.execute(` SQL queries across `app/` and `app/api/` for `tenant_id` isolation.
+- Checked for `psql`/`docker` (not installed on this machine) and reviewed `db/postgres/schema_rls.sql` + `db/postgres/rls_test.sql`.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
