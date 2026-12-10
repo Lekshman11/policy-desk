@@ -45,3 +45,9 @@
 - Compared our rebuilt files against the reference (`scripts.lab compare 7`) and audited all `.execute(` SQL queries across `app/` and `app/api/` for `tenant_id` isolation.
 - Checked for `psql`/`docker` (not installed on this machine) and reviewed `db/postgres/schema_rls.sql` + `db/postgres/rls_test.sql`.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 8 – Work Done
+- Completed Lab 8 by removing `app/security.py`, rebuilding password hashing (`hashlib.scrypt` with random 16-byte salt and `hmac.compare_digest`), account lockout (5 failures -> 15-minute lock with `LOGIN_FAILED` for all failure modes and dummy hash timing protection), HS256 JWT session tokens (`issue_token` / `user_from_token` re-reading the user from the DB), and `require_role()`, and passing `scripts.lab check 8` (`5 passed`).
+- Compared our rebuilt `app/security.py` against the reference (`scripts.lab compare 8`).
+- Executed the "Break it on purpose" check (`if correct:` instead of `if correct and not locked:` -> `1 failed, 4 passed`, failing `test_account_locks_after_five_failures_then_opens`) and restored the lockout check afterward.
+- Ran and passed all lint, type, traceability, secret-scan, and `pytest` checks (`150 passed`).
