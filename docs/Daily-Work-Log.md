@@ -51,3 +51,10 @@
 - Compared our rebuilt `app/security.py` against the reference (`scripts.lab compare 8`).
 - Executed the "Break it on purpose" check (`if correct:` instead of `if correct and not locked:` -> `1 failed, 4 passed`, failing `test_account_locks_after_five_failures_then_opens`) and restored the lockout check afterward.
 - Ran and passed all lint, type, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 9 – Work Done
+- Completed Lab 9 by removing `app/chunking.py` and `app/ingest.py`, rebuilding `split_sections()`, `split_words()` (`120`-word windows with `20`-word overlap), `chunk_document()`, `parse_front_matter()`, and idempotent `ingest_document()` (SHA-256 content hash check, embedding outside the write transaction, transactional chunk replacement with `ON DELETE CASCADE`, and audit logging), and passing `scripts.lab check 9` (`7 passed`).
+- Compared our rebuilt files against the reference (`scripts.lab compare 9`).
+- Added a policy document (`data/docs/acme/remote-work-policy.md`), ran `scripts.seed` twice (`Added 0 users and saved 1 documents.` on first run, `Added 0 users and saved 0 documents.` on second run), and removed the extra file afterward so the 8-document test suite stays green.
+- Executed the "Break it on purpose" check (`if False:` on the content-hash check -> `1 failed, 6 passed`, failing `test_saving_twice_changes_nothing`) and restored the check afterward.
+- Ran and passed all lint, type, traceability, secret-scan, and `pytest` checks (`150 passed`).

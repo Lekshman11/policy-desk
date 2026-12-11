@@ -1,4 +1,4 @@
-"""Load documents: parse, chunk, embed, store. Running it twice changes nothing."""
+"""Parse policy documents and ingest them idempotently with embeddings."""
 
 import hashlib
 import json
@@ -14,15 +14,24 @@ SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
 
 
 def parse_front_matter(raw: str) -> tuple[dict[str, str], str]:
-    """Read the 'key: value' block between two '---' lines at the top of a file."""
-    parts = raw.split("---", 2)
-    if len(parts) != 3 or parts[0].strip():
-        raise Invalid("A document must start with a --- header block.")
-    meta = {}
-    for line in parts[1].strip().splitlines():
-        key, _, value = line.partition(":")
+    """Parse YAML-like key/value front matter and return (metadata, body)."""
+    normalized = raw.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
+        raise Invalid("Document is missing front matter.")
+    parts = normalized[4:].split("\n---\n", 1)
+    if len(parts) != 2:
+        raise Invalid("Document front matter is not closed.")
+    meta: dict[str, str] = {}
+    for line in parts[0].splitlines():
+        if not line.strip():
+            continue
+        if ":" not in line:
+            raise Invalid("Invalid front matter line.")
+        key, value = line.split(":", 1)
         meta[key.strip()] = value.strip()
-    return meta, parts[2].strip()
+    if not meta.get("title") or not meta.get("department"):
+        raise Invalid("Front matter needs title and department.")
+    return meta, parts[1].strip()
 
 
 def ingest_document(

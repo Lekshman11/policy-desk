@@ -1,19 +1,28 @@
-"""Split a Markdown document into small, titled pieces for retrieval."""
+"""Split markdown documents into section-aware overlapping word chunks."""
 
 
 def split_sections(markdown: str) -> list[tuple[str, str]]:
-    """Return (heading, body) pairs. Text before the first heading is 'Overview'."""
-    sections: list[tuple[str, list[str]]] = [("Overview", [])]
+    """Split markdown into (section_heading, body) pairs."""
+    sections: list[tuple[str, str]] = []
+    heading = "General"
+    lines: list[str] = []
+
     for line in markdown.splitlines():
-        if line.startswith("## "):
-            sections.append((line[3:].strip(), []))
-        elif not line.startswith("# "):
-            sections[-1][1].append(line)
-    return [
-        (title, " ".join(" ".join(body).split()))
-        for title, body in sections
-        if " ".join(body).strip()
-    ]
+        if line.startswith("## ") or line.startswith("### "):
+            body = "\n".join(lines).strip()
+            if body:
+                sections.append((heading, body))
+            heading = line.lstrip("#").strip()
+            lines = []
+        elif line.startswith("# "):
+            continue
+        else:
+            lines.append(line)
+
+    body = "\n".join(lines).strip()
+    if body:
+        sections.append((heading, body))
+    return sections
 
 
 def split_words(text: str, max_words: int = 120, overlap: int = 20) -> list[str]:
@@ -21,7 +30,7 @@ def split_words(text: str, max_words: int = 120, overlap: int = 20) -> list[str]
     if overlap >= max_words:
         raise ValueError("overlap must be smaller than max_words")
     words = text.split()
-    pieces = []
+    pieces: list[str] = []
     start = 0
     while start < len(words):
         pieces.append(" ".join(words[start : start + max_words]))
@@ -32,8 +41,9 @@ def split_words(text: str, max_words: int = 120, overlap: int = 20) -> list[str]
 
 
 def chunk_document(markdown: str, max_words: int = 120) -> list[tuple[str, str]]:
-    return [
-        (title, piece)
-        for title, body in split_sections(markdown)
-        for piece in split_words(body, max_words)
-    ]
+    """Split a markdown document into (section, chunk_text) pairs."""
+    chunks: list[tuple[str, str]] = []
+    for section, body in split_sections(markdown):
+        for piece in split_words(body, max_words=max_words):
+            chunks.append((section, piece))
+    return chunks
